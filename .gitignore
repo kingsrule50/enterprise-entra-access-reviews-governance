@@ -1,0 +1,24 @@
+# Private tenant information - never committed
+private/
+evidence/
+rollback/
+*.csv
+
+# Credentials and configuration secrets
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+*secret*.json
+*credential*.json
+*token*.json
+lab-state*.json
+
+# Temporary files
+*.tmp
+*.log
+~$*
+Thumbs.db
+.DS_Store
