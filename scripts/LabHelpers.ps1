@@ -29,3 +29,29 @@ function Export-LabAppAssignments([string]$Path) {
     $rows | Export-Csv $Path
     $rows | Format-Table PrincipalDisplayName, AppRoleId -AutoSize
 }
+
+function New-LabReview([string]$Name, [string]$ScopeQuery, [string]$ReviewerId) {
+    $today = (Get-Date).ToUniversalTime()
+    $params = @{
+        displayName             = $Name
+        descriptionForAdmins    = 'KRS-AR lab review (CHG0030001). Test objects only.'
+        descriptionForReviewers = 'Monthly access certification. Justify every decision against the HR/contract record.'
+        scope     = @{ '@odata.type' = '#microsoft.graph.accessReviewQueryScope'
+                       query = $ScopeQuery; queryType = 'MicrosoftGraph' }
+        reviewers = @(@{ query = "/users/$ReviewerId"; queryType = 'MicrosoftGraph' })
+        settings  = @{
+            instanceDurationInDays          = 3
+            mailNotificationsEnabled        = $true
+            reminderNotificationsEnabled    = $true
+            justificationRequiredOnApproval = $true
+            defaultDecisionEnabled          = $false   # = "No change" if reviewer doesn't respond
+            autoApplyDecisionsEnabled       = $false
+            recommendationsEnabled          = $false
+            recurrence = @{
+                pattern = @{ type = 'absoluteMonthly'; interval = 1; dayOfMonth = $today.Day }
+                range   = @{ type = 'noEnd'; startDate = $today.ToString('yyyy-MM-dd') }
+            }
+        }
+    }
+    New-MgIdentityGovernanceAccessReviewDefinition -BodyParameter $params -ErrorAction Stop
+}
