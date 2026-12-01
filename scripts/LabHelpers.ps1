@@ -55,3 +55,9 @@ function New-LabReview([string]$Name, [string]$ScopeQuery, [string]$ReviewerId) 
     }
     New-MgIdentityGovernanceAccessReviewDefinition -BodyParameter $params -ErrorAction Stop
 }
+
+function Get-LabCompletedInstance([string]$DefinitionId) {
+    Get-MgIdentityGovernanceAccessReviewDefinitionInstance -AccessReviewScheduleDefinitionId $DefinitionId -All |
+        Where-Object Status -in 'Completed','Applying','Applied' |
+        Sort-Object StartDateTime -Descending | Select-Object -First 1
+}
