@@ -22,3 +22,6 @@ lab-state*.json
 ~$*
 Thumbs.db
 .DS_Store
+
+# Screenshots not for publishing
+screenshots/_review/
