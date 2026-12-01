@@ -1,71 +1,51 @@
-# Enterprise IAM Lab 3: Microsoft Entra ID Periodic Access Reviews
+# Enterprise IAM Periodic Access Reviews: Microsoft Entra ID Governance
 
-**Enterprise IAM series · Lab 3 of 3** · [Lab 1: Joiner/Mover/Leaver automation](https://github.com/kingsrule50/enterprise-iam-lifecycle-jml-automation) · Lab 2: SSO + SCIM provisioning *(in progress)*
+**Lab 3 · Monthly access certification across a security group, guest access and an enterprise application, with change-controlled remediation, Microsoft Graph PowerShell and ServiceNow**
+Series: [Lab 1: Joiner/Mover/Leaver](https://github.com/kingsrule50/enterprise-iam-lifecycle-jml-automation) · Lab 2: SSO + SCIM provisioning (in progress) · **Lab 3: Periodic access reviews**
 
-![Microsoft Entra ID](https://img.shields.io/badge/Microsoft%20Entra%20ID-Governance-0078D4)
-![PowerShell](https://img.shields.io/badge/PowerShell-7.7-5391FE)
-![Microsoft Graph](https://img.shields.io/badge/Microsoft%20Graph%20SDK-2.41-0078D4)
-![ServiceNow](https://img.shields.io/badge/ServiceNow-Change%20Management-81B5A1)
-![Result](https://img.shields.io/badge/Acceptance%20tests-11%2F11%20passed-2EA44F)
+![Entra ID Governance](https://img.shields.io/badge/Microsoft%20Entra%20ID-Governance-0078D4?logo=microsoft&logoColor=white)
+![PowerShell](https://img.shields.io/badge/PowerShell-7.7-5391FE?logo=powershell&logoColor=white)
+![Microsoft Graph](https://img.shields.io/badge/Microsoft%20Graph-SDK%202.41-0078D4?logo=microsoft&logoColor=white)
+![ServiceNow](https://img.shields.io/badge/ServiceNow-Change%20Management-62D84E?logo=servicenow&logoColor=white)
+![Tests](https://img.shields.io/badge/Acceptance%20tests-11%2F11%20passed-2EA44F)
 
 ---
 
-## Executive summary
+## Executive Summary
 
-I designed and ran a monthly **access certification** in Microsoft Entra ID Governance that found and removed access that no longer had a business reason. I covered three resource types (a department security group, external guest access and an enterprise application) and ran the whole cycle under a **CAB-approved ServiceNow change**.
+In this project I designed and ran a monthly **access certification** in **Microsoft Entra ID Governance**. It covered three resource types: a **department security group**, **external guest access** and an **enterprise application**. The whole cycle ran under a **CAB-approved ServiceNow change**. An independent reviewer certified 6 access assignments in My Access, with a written justification for every decision. I applied the denials through both the **Entra portal** and the **Microsoft Graph API** behind an approval gate, and then verified the result **independently** against before/after snapshots and the Entra audit log.
 
-A designated reviewer certified 6 access assignments. Three were denied, three were approved, and every decision carried a written justification. I applied the denials through two methods, the Entra portal and the Microsoft Graph API behind an approval gate. I then verified the outcome **independently** against before/after snapshots and the Entra audit log, and proved that a wrong decision could be rolled back.
+The review found and removed **three access assignments that no longer had a business reason** (see [Findings](#findings)):
+
+1. A **Finance-to-IT mover** still held his **Finance security group** membership.
+2. The same mover still held his **Finance enterprise application** assignment.
+3. An **external contractor whose engagement had ended** still had guest access.
 
 | Metric | Result |
-|---|---|
+| --- | --- |
 | Review completion | **100%** (6/6 decisions) |
 | Decisions with justification | **100%** (6/6) |
-| Excess access found | **3** findings |
-| Remediation success | **100%** (3/3 applied successfully) |
+| Remediation success | **100%** (3/3 applied) |
 | Unexpected changes | **0** |
-| Time from last decision to remediation | **1h 49m** |
+| Last decision to remediation | **1h 49m** |
 | Acceptance tests | **11/11 passed** |
 
 ---
 
-## The problem
+## The Problem This Lab Solves
 
-Joiner/Mover/Leaver automation (Lab 1) is a **preventive** control: it acts when HR records a change. In practice:
+Joiner/Mover/Leaver automation ([Lab 1](https://github.com/kingsrule50/enterprise-iam-lifecycle-jml-automation)) is a **preventive** control: it only acts when HR records a change. Access still drifts:
 
-- **Movers keep old access.** Someone moves from Finance to IT and gets IT access, but nobody removes Finance.
-- **Contractors outlive their contracts.** An engagement ends, and the guest account keeps its access.
-- **App assignments accumulate** and nobody looks at them again.
+- **Movers** keep their old access when a mover task fails or is skipped. Over time this becomes *privilege creep*.
+- **Contractors** outlive their contracts. The engagement ends, but the guest account keeps its access.
+- **App assignments** pile up, and nobody looks at them again.
+- **Auditors** (SOX, ISO 27001, SOC 2) ask "who re-certified this access, on what basis, and can you prove the excess access was actually removed?"
 
-Auditors (SOX, ISO 27001, SOC 2) expect a **detective** control that periodically re-certifies who has access, and evidence that excess access was actually removed.
-
-## The solution
-
-I built a recurring, monthly Entra ID access review program with conservative defaults:
-
-- **A named reviewer**, independent of the access being reviewed (no self-review)
-- **Justification required** on every decision, approvals included
-- **No change on non-response.** Access is never removed without an explicit decision.
-- **Auto-apply disabled**, so every removal goes through an approved change
-- **Recommendations disabled**, so decisions are based on documented business reasons (HR transfer, contract end), not sign-in activity
+I built this lab to show a repeatable, auditable **detective** control that answers all four: **register risk → approve change → review → apply → verify → close**.
 
 ---
 
-## Scenario
-
-| Identity | Situation | Access before review | Expected outcome |
-|---|---|---|---|
-| KRS-AR-FinanceStay | Active Finance analyst | Finance group, Finance app | Approve |
-| KRS-AR-FinanceMover | **Transferred Finance → IT**; mover cleanup failed | Finance group, Finance app, **and** IT group | **Deny** Finance group and app; keep IT |
-| KRS-AR-ITStay | Active IT analyst | IT group | Out of scope, unchanged |
-| KRS-AR-GuestActive | External contractor, engagement active | Guests group | Approve |
-| KRS-AR-GuestFormer | External contractor, **engagement ended** | Guests group | **Deny**; keep guest account for audit trail |
-| KRS-AR-Reviewer | Access governance reviewer | Owner of the lab groups | Reviewer only |
-
-I documented every finding in a [risk register](docs/risk-register.md) **before** the review ran.
-
----
-
-## Architecture
+## Architecture and Workflow
 
 ```mermaid
 flowchart LR
@@ -86,7 +66,7 @@ flowchart LR
 
     REV["KRS-AR-Reviewer<br/>My Access portal"]
     ADMIN["Admin<br/>PowerShell 7 + Graph SDK"]
-    EVID["Evidence<br/>snapshots, delta, metrics,<br/>history report"]
+    EVID["Evidence<br/>snapshots, delta, metrics"]
 
     CHG --> T1 & T2 & T3
     ADMIN -- "create reviews" --> AR
@@ -99,109 +79,195 @@ flowchart LR
     EVID --> T3
 ```
 
+**Scope boundary:** this ran in a shared Microsoft 365 development tenant using test identities only. The CAB approval was simulated in a ServiceNow Personal Developer Instance. I stopped the review instances early, once every decision was in, instead of waiting for the 3-day window to close. A privileged role (PIM) review was out of scope, because in a shared tenant a role review covers every assignment of that role.
+
 ---
 
 ## Technology
 
-| Component | Purpose |
-|---|---|
-| Microsoft Entra ID Governance | Access reviews: definitions, instances, decisions, apply |
-| Microsoft Graph PowerShell SDK 2.41 | Building the lab, creating reviews, exporting decisions, applying via `applyDecisions`, audit log export |
-| PowerShell 7.7 on Linux Mint | All automation. A shared helper module keeps object IDs in a private state file. |
-| My Access portal | Reviewer experience |
-| ServiceNow PDI | Normal change, CAB approval, implementation and validation tasks |
-| Git | Version control. Tenant data excluded by `.gitignore`. |
+| Area | What I used |
+| --- | --- |
+| Identity governance | Microsoft Entra ID Governance access reviews: definitions, instances, decisions, apply |
+| Licensing | Agent 365 Tier 3 seats, which include the **Entra ID P2** and **Entra ID Governance** service plans |
+| Automation | PowerShell 7.7 on Linux Mint, Microsoft Graph PowerShell SDK 2.41, shared helper module with a private state file |
+| Reviewer experience | My Access portal |
+| ITSM | ServiceNow Personal Developer Instance: Normal change, CAB approval, change tasks, close codes |
+| Evidence | Before/after membership and app-assignment snapshots, delta report, Entra audit log export, control metrics |
 
-**Licensing:** the lab users were licensed through the tenant's Agent 365 Tier 3 subscription, which includes the **Entra ID P2** and **Entra ID Governance** service plans ([screenshot](screenshots/01c-entra-license-entitlements.png)).
-
-**Least privilege note:** this ran in a shared development tenant where my account holds standing administrator roles. The lab itself only needs **Identity Governance Administrator**, **User Administrator** and **Groups Administrator**. In production I would activate these just-in-time through PIM.
+**Least privilege note:** my account in the shared tenant holds standing administrator roles. The lab itself only needs **Identity Governance Administrator**, **User Administrator** and **Groups Administrator**. In production I would activate them just-in-time through PIM.
 
 ---
 
-## How it worked: the story in 10 screenshots
+## Lab Design
 
-**1. The problem.** FinanceMover moved to IT but kept Finance group and Finance app access, simulating a failed mover workflow.
+| Item | Value |
+| --- | --- |
+| Members | `KRS-AR-FinanceStay`, `KRS-AR-FinanceMover`, `KRS-AR-ITStay`, `KRS-AR-Reviewer` |
+| Guests | `KRS-AR-GuestActive` (engagement active), `KRS-AR-GuestFormer` (engagement ended) |
+| Groups | `KRS-AR-Finance`, `KRS-AR-IT`, `KRS-AR-Guests` (owned by the reviewer) |
+| Enterprise app | `KRS-AR-FinanceApp` (assignment required) |
+| Access reviews | `KRS-AR-Finance-Monthly`, `KRS-AR-Guests-Monthly`, `KRS-AR-FinanceApp-Monthly` |
+| Review settings | Monthly, 3-day window, justification required, **no change on non-response**, **auto-apply off**, recommendations off |
+| Change | CHG0030001 (Normal, CAB approved) · CTASK0010002 (R01, R02) · CTASK0010003 (R03) · CTASK0010004 (validation) |
+
+**Safety rules I followed in the shared tenant:**
+
+- I removed every object left over from an earlier attempt before starting, with a backup first.
+- I used `KRS-AR-` prefixed test objects only, and kept all object IDs in a private state file.
+- I chose attribute values that wouldn't match the tenant's existing dynamic groups.
+- I confirmed no Conditional Access policy referenced the lab groups.
+- I never changed tenant-wide settings or other people's objects.
+- Every removal sat behind an **approved change task** and a typed confirmation.
+
+---
+
+# Implementation
+
+## 1. Build the lab identities and access
+
+I created the four member users, invited two B2B guests, and built the three groups and the enterprise app with PowerShell and Graph. I then took a **baseline snapshot** of every group membership and app assignment.
+
+![Lab test users](screenshots/02a-test-users.png)
+
+## 2. Seed the access creep and register the risk
+
+I simulated a failed mover workflow: FinanceMover moved to IT but kept his Finance group and Finance app access. GuestFormer's engagement ended, but his guest access stayed. I recorded each finding in a [risk register](docs/risk-register.md) **before** any review ran, so the review result could be tested against it.
+
 ![Access creep](screenshots/03-access-creep.png)
 
-**2. Governed from the start.** I raised CHG0030001 and got technical and CAB approval before any review ran.
+## 3. Raise and approve the change (CHG0030001)
+
+I raised a Normal change in ServiceNow with change tasks for each finding and for validation, and got technical and CAB approval before anything was created in Entra.
+
 ![Change request](screenshots/03-change-request.png)
 
-**3. Safe review design.** Three monthly reviews (group, guests, app), with no change on non-response and auto-apply off, so nothing is removed without a decision and an approved change.
+---
+
+## 4. Create the access reviews
+
+I created three monthly reviews through Graph with a shared `New-LabReview` function: one for the Finance group, one for guests in the Guests group, and one for the Finance app's assignments. The settings are conservative: access is never removed without an explicit decision, and nothing is applied automatically.
+
 ![Review settings](screenshots/04c-review-settings.png)
 
-**4. An independent reviewer decided.** KRS-AR-Reviewer certified each assignment in My Access, with a justification for every decision.
+## 5. Reviewer decisions
+
+The reviewer signed in to My Access and decided each of the 6 assignments, with a justification tied to the HR or contract record for every one, approvals included.
+
 ![Reviewer decisions](screenshots/05b-reviewer-decisions.png)
 
-**5. Decisions matched the risk register.** All 6 decisions matched what I documented before the review ran.
+I then exported the decisions and compared them with the risk register. All 6 matched what I had documented before the review ran.
+
 ![Decisions vs risk register](screenshots/05d-decisions-vs-risk-register.png)
 
-**6. Change-controlled remediation.** I applied the guest review through Graph `applyDecisions` behind a gate that shows the decisions and requires the correct change task and a typed confirmation. The other two reviews were applied in the portal.
+---
+
+## 6. Change-controlled remediation (CTASK0010002, CTASK0010003)
+
+I applied the Finance group and Finance app reviews in the **Entra portal**. I applied the guest review through Graph **`applyDecisions`** behind a gate: it shows the decisions to be applied, requires the correct change task number, and requires a typed confirmation before it calls the API.
+
 ![Graph apply gate](screenshots/06c-apply-graph-gate.png)
 
-**7. The result.** Exactly 3 removals (R01, R02, R03) and 0 unexpected changes, checked against before/after snapshots rather than the review engine's own status.
+> **The gate caught a real problem.** Stopping a recurring review instance immediately schedules the next one. My first apply attempt targeted that new, empty instance, and the gate showed zero decisions, so I cancelled. I added `Get-LabCompletedInstance` to always target the latest Completed or Applied instance.
+
+---
+
+## 7. Independent verification
+
+I didn't rely on the review engine's status. I compared the before and after snapshots: exactly **3 removals** (R01, R02, R03) and **0 unexpected changes**.
+
 ![Delta](screenshots/07a-delta.png)
 
-**8. Tenant-generated proof.** The Entra audit log shows the full lifecycle. The removals were performed by the access review service, while the rollback drill at 22:31 shows up as a separate administrative change.
+The **Entra audit log** shows the removals performed by the access review service. The rollback drill at 22:31 shows up separately as an administrative change.
+
 ![Audit log](screenshots/07b-audit-log.png)
 
-**9. A measurable control.** Completion, justification and remediation all at 100%, with 1h 49m from the last decision to remediation.
-![Control metrics](screenshots/07d-control-metrics.png)
+**Rollback drill:** I proved a wrong decision could be reversed by restoring one removed membership and then removing it again, all under the change.
 
-**10. Closed out.** CHG0030001 closed as Successful, with all four tasks complete.
+![Rollback drill](screenshots/07e-rollback-drill.png)
+
+---
+
+## 8. Metrics and closure (CTASK0010004)
+
+I calculated the control metrics from the exported decisions and snapshots, then closed the validation task and the change.
+
+![Control metrics](screenshots/07d-control-metrics.png)
 ![Change closed](screenshots/07f-change-closed.png)
 
-**Full step-by-step build with all 31 screenshots:** [docs/walkthrough.md](docs/walkthrough.md) · **Test results:** [docs/test-results.md](docs/test-results.md) · **Risk register:** [docs/risk-register.md](docs/risk-register.md)
+Full step-by-step build with all 31 screenshots: [docs/walkthrough.md](docs/walkthrough.md)
 
 ---
 
-## What I learned
+## Validation Results
 
-- **"No change if reviewers don't respond" in Graph is `defaultDecisionEnabled = false`.** `defaultDecision` only accepts Approve, Deny or Recommendation, so setting it to "NoChange" fails.
-- **Stopping a recurring instance immediately schedules the next one.** Scripts that pick "the newest instance" then target an empty future instance. My approval gate caught this before anything was applied, and I added `Get-LabCompletedInstance` to always target the latest Completed or Applied instance.
-- **Graph rewrites app review scopes** to `principalResourceMembershipsScope`, so scope validation has to read `resourceScopes`.
+| Review | Decisions | Applied by | Result |
+| --- | --- | --- | --- |
+| KRS-AR-Finance-Monthly | FinanceStay **Approve** · FinanceMover **Deny** | Entra portal | FinanceMover removed from Finance group; IT access kept |
+| KRS-AR-FinanceApp-Monthly | FinanceStay **Approve** · FinanceMover **Deny** | Entra portal | FinanceMover's app assignment removed |
+| KRS-AR-Guests-Monthly | GuestActive **Approve** · GuestFormer **Deny** | Graph `applyDecisions` behind gate | GuestFormer removed from Guests group; guest account kept for the audit trail |
+| All | 6/6 decided, 6/6 justified | | 3 removals, 0 unexpected changes, confirmed in the audit log |
+
+Full test-case results (11 acceptance tests): [docs/test-results.md](docs/test-results.md)
+
+---
+
+## Findings
+
+| # | Finding | Detected | Risk | Remediation |
+| --- | --- | --- | --- | --- |
+| R01 | FinanceMover transferred to IT but **kept Finance security group** membership | Pre-review snapshot | Medium: access to Finance resources with no business reason | Denied in the group review, removed under CTASK0010002 |
+| R02 | FinanceMover **kept the Finance enterprise app** assignment | Pre-review snapshot | Medium: continued access to a finance application | Denied in the app review, removed under CTASK0010002 |
+| R03 | GuestFormer's **engagement ended**, but guest access remained | Pre-review snapshot | Medium: an external party keeps access to internal resources | Denied in the guest review, removed through Graph under CTASK0010003 |
+
+The full register, including the items that were kept or out of scope, is in [docs/risk-register.md](docs/risk-register.md).
+
+---
+
+## What I Learned (Troubleshooting)
+
+- **"No change if reviewers don't respond" is `defaultDecisionEnabled = false` in Graph.** `defaultDecision` only accepts Approve, Deny or Recommendation, so setting it to "NoChange" fails.
+- **Stopping a recurring instance schedules the next one immediately.** Scripts that pick "the newest instance" end up targeting an empty future instance. My approval gate caught it before anything was applied.
+- **Graph rewrites app review scopes** to `principalResourceMembershipsScope`, so my scope check had to read `resourceScopes`.
 - **`applyResult` is only recorded for decisions that change access.** Approved decisions stay `New`.
-- **Status lags reality.** Apply jobs ran about an hour in a dev tenant, so I verified the actual removals independently instead of waiting on the status field.
-- **Shared tenants need guardrails.** I inventoried and cleaned up everything left from an earlier attempt, kept every object under a `KRS-AR-` prefix, chose attribute values that wouldn't match the tenant's dynamic groups, and checked that no Conditional Access policy referenced the lab groups.
+- **Status lags reality.** Apply jobs showed "Applying" for about an hour in the dev tenant, so I verified the actual removals from live snapshots instead of waiting.
+- **A printed "OK" isn't proof:** my first guest invite script printed success lines even when the invitation failed. I rewrote it with `try/catch` and `-ErrorAction Stop` so it fails closed.
 
-## Limitations
-
-- I stopped the review instances early, after all decisions were in, instead of waiting for the 3-day window to end.
-- The CAB approval was simulated in a ServiceNow personal developer instance.
-- Inactive-user recommendations were deliberately disabled, because the test accounts have no real sign-in history.
-- A privileged role (PIM) review was out of scope. In a shared tenant, a role review covers every assignment of that role.
+More detail: [docs/test-results.md](docs/test-results.md)
 
 ---
 
-## Repository structure
+## Repository Structure
 
 ```
+enterprise-entra-access-reviews-governance/
 ├── README.md
 ├── docs/
-│   ├── risk-register.md      # findings R01-R05, written before the review
-│   ├── test-results.md       # 11 acceptance tests, metrics, observations
-│   └── walkthrough.md        # full step-by-step build, all 31 screenshots
+│   ├── risk-register.md      findings R01–R05, written before the review
+│   ├── test-results.md       11 acceptance tests, metrics, observations
+│   └── walkthrough.md        full step-by-step build, all 31 screenshots
 ├── scripts/
-│   └── LabHelpers.ps1        # state file, membership/app exports, review creation, completed-instance lookup
-└── screenshots/              # sanitized evidence (31 images)
+│   └── LabHelpers.ps1        state file, membership/app exports, review creation, completed-instance lookup
+└── screenshots/              01c … 07f (sanitized)
 ```
 
 Tenant identifiers, raw exports and the state file stay in `private/` and `evidence/`, which are excluded by `.gitignore` and never committed.
 
 ---
 
-## Why this matters
+## Skills Demonstrated
 
-Access certification is one of the most heavily audited identity controls, and one of the most often done badly: rubber-stamped approvals, removals nobody verifies, no link to change management. In this lab I showed the full control the way an IAM analyst or engineer would run it in production:
-
-- **Designing** reviews with safe defaults
-- **Scoping** them precisely in a shared environment
-- **Separating** reviewer and administrator duties
-- **Linking** remediation to an approved change
-- **Proving** the outcome with independent, tenant-generated evidence
-
-It's the detective control that completes the lifecycle automation from Lab 1.
+- **Microsoft Entra ID Governance** access reviews for groups, guest users and enterprise applications
+- Safe review design: independent reviewer, required justification, no change on non-response, no auto-apply
+- **Microsoft Graph PowerShell** for building the lab, creating reviews, exporting decisions and applying them with `applyDecisions`
+- **Change management** in **ServiceNow**: Normal change, CAB approval, change tasks per finding, close codes
+- **Independent verification**: before/after snapshots, delta report, Entra audit log, rollback drill
+- **Control metrics** an auditor can read: completion, justification, remediation success, time to remediate
+- Working safely in a **shared tenant**: cleanup of prior attempts, prefixed objects, dynamic group and Conditional Access checks, private state
 
 ---
 
-**Chinedu Asuzu** · [LinkedIn](https://www.linkedin.com/in/chinedu-asuzu-cloud) · [GitHub](https://github.com/kingsrule50)
-CompTIA Security+ · Microsoft SC-401 · Microsoft AZ-104
+## Why This Matters
+
+Access certification is one of the most heavily audited identity controls, and one of the most often done badly: rubber-stamped approvals, removals nobody checks, and no link to change management. In this lab I ran it the way it should run in production. I documented the risk before the review, separated the reviewer from the administrator, tied every removal to an approved change task, and proved the result with evidence the tenant generated itself rather than trusting a status field.
+
+Lab 1 showed the preventive side: doing joiner, mover and leaver changes correctly. This lab is the detective side: catching the access that slipped through anyway, and proving it's gone.
