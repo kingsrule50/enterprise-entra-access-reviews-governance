@@ -47,37 +47,7 @@ I built this lab to show a repeatable, auditable **detective** control that answ
 
 ## Architecture and Workflow
 
-```mermaid
-flowchart LR
-    subgraph ITSM["ServiceNow (PDI)"]
-        CHG["CHG0030001<br/>Normal change<br/>CAB approved"]
-        T1["CTASK0010002<br/>R01, R02"]
-        T2["CTASK0010003<br/>R03"]
-        T3["CTASK0010004<br/>Validation"]
-    end
-
-    subgraph ENTRA["Microsoft Entra ID"]
-        G1["KRS-AR-Finance<br/>security group"]
-        G2["KRS-AR-Guests<br/>guest access"]
-        APP["KRS-AR-FinanceApp<br/>enterprise app"]
-        AR["3 monthly access reviews<br/>No change on non-response<br/>Auto-apply off"]
-        AUD["Entra audit log"]
-    end
-
-    REV["KRS-AR-Reviewer<br/>My Access portal"]
-    ADMIN["Admin<br/>PowerShell 7 + Graph SDK"]
-    EVID["Evidence<br/>snapshots, delta, metrics"]
-
-    CHG --> T1 & T2 & T3
-    ADMIN -- "create reviews" --> AR
-    AR -- "scope" --> G1 & G2 & APP
-    REV -- "6 decisions with justification" --> AR
-    ADMIN -- "apply under CTASK<br/>(portal + Graph applyDecisions)" --> AR
-    AR -- "remove denied access" --> G1 & G2 & APP
-    AR --> AUD
-    ADMIN -- "pre/post snapshots,<br/>audit export" --> EVID
-    EVID --> T3
-```
+![Access review architecture: ServiceNow change control, operator workstation with approval gate, independent reviewer in My Access, Entra ID Governance reviews and resources, evidence and findings](docs/architecture.svg)
 
 **Scope boundary:** this ran in a shared Microsoft 365 development tenant using test identities only. The CAB approval was simulated in a ServiceNow Personal Developer Instance. I stopped the review instances early, once every decision was in, instead of waiting for the 3-day window to close. A privileged role (PIM) review was out of scope, because in a shared tenant a role review covers every assignment of that role.
 

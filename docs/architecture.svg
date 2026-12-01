@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" width="1100" height="700" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9aa7bd"/></marker>
+    <marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3b341"/></marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,0 L5,8 z" fill="#3fb950"/></marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1100" height="700" rx="18" fill="#0b1220"/>
+  <rect x="12" y="12" width="1076" height="676" rx="14" fill="#0f1729" stroke="#1d2a44"/>
+
+  <!-- Title -->
+  <text x="550" y="46" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">Enterprise IAM Periodic Access Reviews · Architecture</text>
+  <text x="550" y="69" text-anchor="middle" font-size="11.5" fill="#9fb0c8">Register risk → approve change → independent review → change-controlled apply → independent verification → close</text>
+
+  <!-- Lifecycle strip -->
+  <rect x="140" y="86" width="820" height="62" rx="10" fill="#16213a" stroke="#26355a"/>
+  <g font-size="11">
+    <circle cx="175" cy="117" r="13" fill="#f0883e"/><text x="175" y="121" text-anchor="middle" font-weight="700" fill="#0b1220">1</text>
+    <text x="195" y="113" font-weight="700" fill="#ffffff">Register risk</text><text x="195" y="129" font-size="9.5" fill="#f0a868">R01–R05 first</text>
+
+    <circle cx="315" cy="117" r="13" fill="#3fb950"/><text x="315" y="121" text-anchor="middle" font-weight="700" fill="#0b1220">2</text>
+    <text x="335" y="113" font-weight="700" fill="#ffffff">Approve change</text><text x="335" y="129" font-size="9.5" fill="#7ee08f">CHG0030001 · CAB</text>
+
+    <circle cx="470" cy="117" r="13" fill="#39c5cf"/><text x="470" y="121" text-anchor="middle" font-weight="700" fill="#0b1220">3</text>
+    <text x="490" y="113" font-weight="700" fill="#ffffff">Review</text><text x="490" y="129" font-size="9.5" fill="#7fdde4">6 decisions</text>
+
+    <circle cx="600" cy="117" r="13" fill="#a371f7"/><text x="600" y="121" text-anchor="middle" font-weight="700" fill="#0b1220">4</text>
+    <text x="620" y="113" font-weight="700" fill="#ffffff">Apply</text><text x="620" y="129" font-size="9.5" fill="#c5a5fb">portal + Graph</text>
+
+    <circle cx="730" cy="117" r="13" fill="#e3b341"/><text x="730" y="121" text-anchor="middle" font-weight="700" fill="#0b1220">5</text>
+    <text x="750" y="113" font-weight="700" fill="#ffffff">Verify</text><text x="750" y="129" font-size="9.5" fill="#f0d07a">delta + audit log</text>
+
+    <circle cx="865" cy="117" r="13" fill="#58a6ff"/><text x="865" y="121" text-anchor="middle" font-weight="700" fill="#0b1220">6</text>
+    <text x="885" y="113" font-weight="700" fill="#ffffff">Close</text><text x="885" y="129" font-size="9.5" fill="#9cc8ff">Successful</text>
+  </g>
+
+  <!-- ServiceNow panel -->
+  <rect x="40" y="170" width="230" height="430" rx="12" fill="#12251a" stroke="#2ea043" stroke-width="1.5"/>
+  <rect x="56" y="183" width="22" height="22" rx="5" fill="#3fb950"/>
+  <rect x="61" y="189" width="12" height="2" fill="#12251a"/><rect x="61" y="193" width="12" height="2" fill="#12251a"/><rect x="61" y="197" width="8" height="2" fill="#12251a"/>
+  <text x="86" y="199" font-size="13" font-weight="700" fill="#ffffff">ServiceNow PDI · Change</text>
+
+  <g font-size="11">
+    <!-- card 1 -->
+    <rect x="55" y="214" width="200" height="54" rx="8" fill="#1a3324" stroke="#2f6b40"/>
+    <rect x="66" y="227" width="24" height="28" rx="4" fill="#3fb950"/><rect x="71" y="234" width="14" height="2" fill="#1a3324"/><rect x="71" y="239" width="14" height="2" fill="#1a3324"/><rect x="71" y="244" width="9" height="2" fill="#1a3324"/>
+    <text x="100" y="237" font-weight="700" fill="#ffffff">CHG0030001</text><text x="100" y="253" font-size="9.5" fill="#b5c9bb">Normal change · CAB approved</text>
+    <path d="M155,271 L155,279" stroke="#3fb950" stroke-width="2" marker-end="url(#ad)"/>
+    <!-- card 2 -->
+    <rect x="55" y="286" width="200" height="54" rx="8" fill="#1a3324" stroke="#2f6b40"/>
+    <rect x="66" y="299" width="24" height="28" rx="4" fill="#3fb950"/><path d="M71,313 l4,4 l8,-9" stroke="#1a3324" stroke-width="2.5" fill="none"/>
+    <text x="100" y="309" font-weight="700" fill="#ffffff">CTASK0010002</text><text x="100" y="325" font-size="9.5" fill="#b5c9bb">R01, R02 · group + app (portal)</text>
+    <path d="M155,343 L155,351" stroke="#3fb950" stroke-width="2" marker-end="url(#ad)"/>
+    <!-- card 3 -->
+    <rect x="55" y="358" width="200" height="54" rx="8" fill="#1a3324" stroke="#2f6b40"/>
+    <rect x="66" y="371" width="24" height="28" rx="4" fill="#3fb950"/><path d="M71,385 l4,4 l8,-9" stroke="#1a3324" stroke-width="2.5" fill="none"/>
+    <text x="100" y="381" font-weight="700" fill="#ffffff">CTASK0010003</text><text x="100" y="397" font-size="9.5" fill="#b5c9bb">R03 · guest access (Graph)</text>
+    <path d="M155,415 L155,423" stroke="#3fb950" stroke-width="2" marker-end="url(#ad)"/>
+    <!-- card 4 -->
+    <rect x="55" y="430" width="200" height="54" rx="8" fill="#1a3324" stroke="#2f6b40"/>
+    <rect x="66" y="443" width="24" height="28" rx="4" fill="#3fb950"/><rect x="71" y="450" width="14" height="2" fill="#1a3324"/><rect x="71" y="455" width="14" height="2" fill="#1a3324"/><rect x="71" y="460" width="9" height="2" fill="#1a3324"/>
+    <text x="100" y="453" font-weight="700" fill="#ffffff">CTASK0010004</text><text x="100" y="469" font-size="9.5" fill="#b5c9bb">Validation · evidence attached</text>
+    <path d="M155,487 L155,495" stroke="#3fb950" stroke-width="2" marker-end="url(#ad)"/>
+    <!-- card 5 -->
+    <rect x="55" y="502" width="200" height="54" rx="8" fill="#1a3324" stroke="#2f6b40"/>
+    <circle cx="78" cy="529" r="13" fill="#3fb950"/><path d="M71,529 l5,5 l9,-10" stroke="#1a3324" stroke-width="2.5" fill="none"/>
+    <text x="100" y="525" font-weight="700" fill="#ffffff">Closed · Successful</text><text x="100" y="541" font-size="9.5" fill="#b5c9bb">All 4 change tasks closed</text>
+  </g>
+  <text x="155" y="582" text-anchor="middle" font-size="9.5" fill="#56d364">One change · one task per finding</text>
+
+  <!-- Operator workstation -->
+  <rect x="320" y="170" width="330" height="200" rx="12" fill="#1b1f3d" stroke="#4a55a8" stroke-width="1.5"/>
+  <rect x="337" y="184" width="22" height="15" rx="2" fill="#7b86e0"/><rect x="333" y="200" width="30" height="3" rx="1" fill="#7b86e0"/>
+  <text x="370" y="199" font-size="13" font-weight="700" fill="#ffffff">Operator workstation</text>
+
+  <rect x="335" y="212" width="300" height="64" rx="8" fill="#252a52" stroke="#5a64c0"/>
+  <path d="M362,220 L378,226 L378,240 Q378,253 362,260 Q346,253 346,240 L346,226 Z" fill="#e3b341"/>
+  <rect x="355" y="238" width="14" height="11" rx="2" fill="#252a52"/><path d="M358,238 v-4 a4,4 0 0 1 8,0 v4" stroke="#252a52" stroke-width="2" fill="none"/>
+  <text x="392" y="232" font-size="12" font-weight="700" fill="#ffffff">Approval gate</text>
+  <text x="392" y="248" font-size="9.5" font-family="Consolas, 'Courier New', monospace" fill="#e3b341">CTASK####### + typed confirm, or STOP</text>
+  <text x="392" y="264" font-size="9.5" fill="#b9bfe8">shows decisions · targets Completed instance</text>
+
+  <rect x="335" y="288" width="145" height="70" rx="8" fill="#252a52" stroke="#5a64c0"/>
+  <rect x="382" y="296" width="52" height="28" rx="4" fill="#0d1117" stroke="#6e7bd6"/>
+  <text x="390" y="315" font-size="11" font-family="Consolas, monospace" fill="#c9d1ff">&gt;_</text>
+  <text x="407" y="339" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">PowerShell 7.7</text>
+  <text x="407" y="352" text-anchor="middle" font-size="9" fill="#9aa3d8">Linux Mint 22.3</text>
+
+  <rect x="490" y="288" width="145" height="70" rx="8" fill="#252a52" stroke="#5a64c0"/>
+  <rect x="537" y="296" width="52" height="28" rx="4" fill="#0d1117" stroke="#6e7bd6"/>
+  <text x="545" y="315" font-size="11" font-family="Consolas, monospace" fill="#c9d1ff">&gt;_</text>
+  <text x="562" y="339" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Graph SDK 2.41</text>
+  <text x="562" y="352" text-anchor="middle" font-size="9" fill="#9aa3d8">LabHelpers.ps1 · private state</text>
+
+  <!-- Reviewer -->
+  <rect x="320" y="385" width="330" height="80" rx="12" fill="#0f2a2e" stroke="#2bb3bf" stroke-width="1.5"/>
+  <circle cx="352" cy="413" r="8" fill="#39c5cf"/><path d="M337,442 q0,-18 15,-18 q15,0 15,18 z" fill="#39c5cf"/>
+  <text x="382" y="410" font-size="12" font-weight="700" fill="#ffffff">Independent reviewer · My Access</text>
+  <text x="382" y="427" font-size="9.5" fill="#a8e3e8">KRS-AR-Reviewer · 6 decisions · 6 justified</text>
+  <text x="382" y="443" font-size="9.5" fill="#a8e3e8">No self-review · reviewer ≠ administrator</text>
+
+  <!-- Evidence -->
+  <rect x="320" y="480" width="330" height="120" rx="12" fill="#2a2410" stroke="#d4a72c" stroke-width="1.5"/>
+  <path d="M338,498 h24 l10,10 v38 h-34 z" fill="#e3b341"/>
+  <rect x="343" y="512" width="24" height="3" fill="#2a2410"/><rect x="343" y="519" width="24" height="3" fill="#2a2410"/><rect x="343" y="526" width="24" height="3" fill="#2a2410"/>
+  <text x="355" y="541" text-anchor="middle" font-size="7.5" font-weight="700" fill="#2a2410">CSV</text>
+  <text x="390" y="504" font-size="13" font-weight="700" fill="#ffffff">Evidence</text>
+  <text x="390" y="523" font-size="9.5" fill="#eadfb8">Pre/post snapshots: groups + app</text>
+  <text x="390" y="539" font-size="9.5" fill="#eadfb8">Delta: 3 removals · 0 unexpected changes</text>
+  <text x="390" y="555" font-size="9.5" fill="#eadfb8">Entra audit log export · rollback drill</text>
+  <text x="390" y="571" font-size="9.5" fill="#eadfb8">Metrics: 100% complete · 1h 49m to fix</text>
+  <text x="390" y="589" font-size="9" fill="#d4a72c">11/11 acceptance tests passed</text>
+
+  <!-- Entra panel -->
+  <rect x="700" y="170" width="360" height="430" rx="12" fill="#0f2240" stroke="#2f6fbd" stroke-width="1.5"/>
+  <circle cx="722" cy="194" r="8" fill="#58a6ff"/><circle cx="734" cy="189" r="10" fill="#58a6ff"/><circle cx="745" cy="196" r="7" fill="#58a6ff"/><rect x="716" y="194" width="34" height="9" rx="4" fill="#58a6ff"/>
+  <text x="758" y="198" font-size="13" font-weight="700" fill="#ffffff">Microsoft Entra ID Governance</text>
+  <text x="758" y="212" font-size="9" fill="#8fb5e6">shared dev tenant</text>
+
+  <rect x="715" y="224" width="330" height="102" rx="8" fill="#15305a" stroke="#2f6fbd"/>
+  <rect x="728" y="236" width="22" height="20" rx="3" fill="#58a6ff"/><rect x="728" y="236" width="22" height="6" rx="2" fill="#a371f7"/>
+  <text x="758" y="251" font-size="12" font-weight="700" fill="#ffffff">3 monthly access reviews</text>
+  <text x="730" y="271" font-size="10" fill="#d6e4f7">KRS-AR-Finance-Monthly · group</text>
+  <text x="730" y="286" font-size="10" fill="#d6e4f7">KRS-AR-Guests-Monthly · guests</text>
+  <text x="730" y="301" font-size="10" fill="#d6e4f7">KRS-AR-FinanceApp-Monthly · app</text>
+  <text x="730" y="318" font-size="9.5" fill="#79c0ff">No change on non-response · auto-apply off</text>
+
+  <rect x="715" y="338" width="330" height="110" rx="8" fill="#15305a" stroke="#2f6fbd"/>
+  <text x="730" y="359" font-size="12" font-weight="700" fill="#ffffff">Resources in scope</text>
+  <path d="M730,374 h7 l2,3 h11 v12 h-20 z" fill="#58a6ff"/>
+  <text x="758" y="386" font-size="10" fill="#d6e4f7">KRS-AR-Finance · security group</text>
+  <circle cx="740" cy="398" r="4" fill="#39c5cf"/><path d="M732,412 q0,-9 8,-9 q8,0 8,9 z" fill="#39c5cf"/>
+  <text x="758" y="410" font-size="10" fill="#d6e4f7">KRS-AR-Guests · B2B guest access</text>
+  <rect x="731" y="422" width="8" height="8" fill="#a371f7"/><rect x="741" y="422" width="8" height="8" fill="#a371f7"/><rect x="731" y="432" width="8" height="8" fill="#a371f7"/><rect x="741" y="432" width="8" height="8" fill="#a371f7"/>
+  <text x="758" y="435" font-size="10" fill="#d6e4f7">KRS-AR-FinanceApp · enterprise app</text>
+
+  <rect x="715" y="460" width="330" height="126" rx="8" fill="#3a1416" stroke="#d1453b"/>
+  <text x="730" y="481" font-size="11.5" font-weight="700" fill="#ffffff">Excess access found and removed</text>
+  <g font-size="10">
+    <path d="M737,494 l8,14 h-16 z" fill="#f0883e"/><text x="737" y="506" text-anchor="middle" font-size="9" font-weight="700" fill="#3a1416">!</text>
+    <text x="752" y="506" font-weight="700" fill="#ff7b72">R01</text><text x="782" y="506" fill="#ffffff">FinanceMover · Finance group</text>
+    <path d="M737,518 l8,14 h-16 z" fill="#f0883e"/><text x="737" y="530" text-anchor="middle" font-size="9" font-weight="700" fill="#3a1416">!</text>
+    <text x="752" y="530" font-weight="700" fill="#ff7b72">R02</text><text x="782" y="530" fill="#ffffff">FinanceMover · Finance app</text>
+    <path d="M737,542 l8,14 h-16 z" fill="#f0883e"/><text x="737" y="554" text-anchor="middle" font-size="9" font-weight="700" fill="#3a1416">!</text>
+    <text x="752" y="554" font-weight="700" fill="#ff7b72">R03</text><text x="782" y="554" fill="#ffffff">GuestFormer · contract ended</text>
+  </g>
+  <text x="730" y="575" font-size="9" fill="#f2aaa4">Every removal recorded in the Entra audit log</text>
+
+  <!-- Flows -->
+  <path d="M270,241 C300,241 305,244 333,244" stroke="#9aa7bd" stroke-width="1.6" fill="none" marker-end="url(#ag)"/>
+  <text x="275" y="232" font-size="8.5" fill="#9aa7bd">approved</text>
+
+  <path d="M650,244 C680,244 685,262 713,262" stroke="#9aa7bd" stroke-width="1.6" fill="none" marker-end="url(#ag)"/>
+  <text x="655" y="232" font-size="8.5" fill="#9aa7bd">create +</text>
+  <text x="655" y="242" font-size="8.5" fill="#9aa7bd">apply</text>
+
+  <path d="M650,424 C685,424 680,310 713,310" stroke="#39c5cf" stroke-width="1.6" fill="none" marker-end="url(#ag)"/>
+  <text x="654" y="440" font-size="8.5" fill="#7fdde4">decide</text>
+
+  <path d="M715,416 C680,416 690,512 652,512" stroke="#e3b341" stroke-width="1.6" stroke-dasharray="5,4" fill="none" marker-end="url(#ay)"/>
+  <text x="655" y="530" font-size="8.5" fill="#e3b341">snapshots</text>
+
+  <path d="M715,560 C690,560 680,566 652,566" stroke="#e3b341" stroke-width="1.6" stroke-dasharray="5,4" fill="none" marker-end="url(#ay)"/>
+  <text x="660" y="582" font-size="8.5" fill="#e3b341">audit log</text>
+
+  <path d="M320,560 C292,560 295,457 257,457" stroke="#e3b341" stroke-width="1.6" stroke-dasharray="5,4" fill="none" marker-end="url(#ay)"/>
+  <text x="276" y="592" font-size="8.5" fill="#e3b341">results</text>
+
+  <!-- Scope boundary -->
+  <rect x="40" y="620" width="1020" height="58" rx="10" fill="#111a2b" stroke="#26355a"/>
+  <text x="60" y="642" font-size="11" font-weight="700" fill="#ffffff">Scope boundary</text>
+  <text x="60" y="661" font-size="9.5" fill="#9fb0c8">Shared dev tenant, test identities only (KRS-AR- prefix). CAB approval simulated in a ServiceNow PDI. PIM role review out of scope.</text>
+  <line x1="815" y1="639" x2="845" y2="639" stroke="#9aa7bd" stroke-width="1.6"/><text x="852" y="642" font-size="9" fill="#9fb0c8">change / control flow</text>
+  <line x1="815" y1="659" x2="845" y2="659" stroke="#e3b341" stroke-width="1.6" stroke-dasharray="5,4"/><text x="852" y="662" font-size="9" fill="#9fb0c8">evidence flow</text>
+  <path d="M970,632 l7,12 h-14 z" fill="#f0883e"/><text x="982" y="642" font-size="9" fill="#9fb0c8">finding</text>
+</svg>
