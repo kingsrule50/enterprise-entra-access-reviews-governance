@@ -1,7 +1,7 @@
 # Enterprise IAM Periodic Access Reviews: Microsoft Entra ID Governance
 
 **Lab 3 · Monthly access certification across a security group, guest access and an enterprise application, with change-controlled remediation, Microsoft Graph PowerShell and ServiceNow**
-Series: [Lab 1: Joiner/Mover/Leaver](https://github.com/kingsrule50/enterprise-iam-lifecycle-jml-automation) · Lab 2: SSO + SCIM provisioning (in progress) · **Lab 3: Periodic access reviews** · Lab 4: request-driven JML automation with `-WhatIf`, ticket gating, logging and Pester tests (planned)
+Series: [Lab 1: Joiner/Mover/Leaver](https://github.com/kingsrule50/enterprise-iam-lifecycle-jml-automation) · [Lab 2: SSO + SCIM provisioning](https://github.com/kingsrule50/enterprise-entra-sso-scim-provisioning) · **Lab 3: Periodic access reviews** · Lab 4: request-driven JML automation with `-WhatIf`, ticket gating, logging and Pester tests (planned)
 
 ![Entra ID Governance](https://img.shields.io/badge/Microsoft%20Entra%20ID-Governance-0078D4?logo=microsoft&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-7.7-5391FE?logo=powershell&logoColor=white)
